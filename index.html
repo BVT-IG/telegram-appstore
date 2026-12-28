@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>电报应用商店</title>
+<title>电报应用中心</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0e1621;--bg2:#17212b;--bg3:#1e2c3a;--text:#fff;--sub:#7f91a4;--accent:#2ea6ff;--accent2:#8774e1;--red:#ff595a;--green:#0acb6b;--line:rgba(255,255,255,.06);--safe-b:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -81,13 +81,17 @@ nav button.on{color:var(--accent)}
 .note{color:var(--sub);font-size:12px;line-height:1.7;padding:16px 20px;text-align:center}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%) translateY(16px);background:rgba(40,54,70,.97);color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%)}
+.lang-row{margin:14px 16px 0;background:var(--bg2);border-radius:16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lang-seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px}
+.lang-seg button{border:none;background:none;color:var(--sub);font-size:13.5px;padding:7px 12px;border-radius:8px;cursor:pointer;min-height:36px}
+.lang-seg button.on{background:var(--accent);color:#fff;font-weight:600}
 @media(min-width:700px){.grid{grid-template-columns:repeat(8,1fr)}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1 id="pageTitle">电报应用商店</h1>
+  <h1 id="pageTitle">电报应用中心</h1>
   <div class="hsub" id="pageSub"></div>
   <div class="search" id="searchBar">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7f91a4" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -105,12 +109,86 @@ var APPS=[["spambot","Spam Info Bot","检查你的 Telegram 账号是否受限�
 var tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#0e1621');tg.setBackgroundColor('#0e1621');}catch(e){}}
 function haptic(t){try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred(t||'light');}catch(e){}}
+var I18N={
+zh:{app:'电报应用中心',search:'搜索应用名称或 @用户名',home:'首页',cats:'分类',rank:'榜单',favs:'收藏',me:'我的',
+ homeSub:function(n){return '收录 '+n+' 个电报应用'},hotApps:'热门应用',byMau:'按月活',rising:'增长最快',last30:'近30天',
+ safetyHome:'带红色标签的应用涉及博彩、助记词或空投收益，打开前请谨慎，勿输入助记词和私钥。',
+ catsSub:function(n){return '共 '+n+' 个应用'},all:'全部',unit:'个',
+ rankSub:'按月活与增速排序',rankHot:'热门榜',rankRising:'增速榜',rankPaid:'付费类榜',
+ paidNote:'电报不公开各应用收入，此榜为游戏与金融加密类应用按月活排序，不代表收入。',
+ favSub:function(n){return '已收藏 '+n+' 个'},favEmpty:'还没有收藏<br>点开任意应用，点星标就能收藏',
+ searchRes:'搜索结果',searchSub:function(q,n){return '「'+q+'」共 '+n+' 个应用'},
+ tgUser:'电报用户',openHint:'在电报中打开可显示你的账号',myFavs:'我的收藏',viewRank:'查看榜单',
+ submitApp:'提交我的应用',about:'关于本中心',submitSoon:'提交功能即将开放',aboutToast:'分类浏览 · 安全标签 · 一键打开',
+ safetyTip:'安全提示：任何应用索要助记词或私钥都是诈骗',lang:'语言',
+ open:'打开',mau:'月活',noDesc:'暂无简介',available:'可打开',
+ emptyList:'没有找到应用<br>换个关键词试试',more:function(n){return '加载更多（还有 '+n+' 个）'},
+ mauUsers:'月活用户',growth30:'30天增速',category:'分类',linkOk:'链接实测可打开',linkUnknown:'链接未实测',
+ warn:function(r){return '安全提醒：该应用涉及'+r+'。不要输入助记词、私钥或验证码；涉及付费先小额验证，收益承诺多为诈骗。'},
+ openInTg:'在电报中打开',fav:'收藏',favAdded:'已收藏',favRemoved:'已取消收藏',
+ catNames:{'游戏':'游戏','工具':'工具','AI':'AI','金融加密':'金融加密','媒体娱乐':'媒体娱乐','社交':'社交','教育':'教育','生活服务':'生活服务'},
+ risks:{gambling:'博彩',seed:'索要助记词风险',airdrop:'空投收益类'}},
+en:{app:'Telegram App Center',search:'Search apps or @username',home:'Home',cats:'Categories',rank:'Charts',favs:'Saved',me:'Profile',
+ homeSub:function(n){return n+' Telegram apps'},hotApps:'Popular apps',byMau:'By monthly users',rising:'Fastest growing',last30:'Last 30 days',
+ safetyHome:'Apps with a red label involve gambling, seed phrases or airdrop earnings. Be careful and never enter your seed phrase or private key.',
+ catsSub:function(n){return n+' apps in total'},all:'All',unit:'',
+ rankSub:'Ranked by monthly users and growth',rankHot:'Popular',rankRising:'Growing',rankPaid:'Paid-type',
+ paidNote:'Telegram does not publish app revenue. This chart ranks games and finance/crypto apps by monthly users; it does not represent income.',
+ favSub:function(n){return n+' saved'},favEmpty:'Nothing saved yet<br>Open any app and tap the star to save it',
+ searchRes:'Search results',searchSub:function(q,n){return n+' apps for “'+q+'”'},
+ tgUser:'Telegram user',openHint:'Open in Telegram to show your account',myFavs:'My saved apps',viewRank:'View charts',
+ submitApp:'Submit my app',about:'About this center',submitSoon:'Submissions coming soon',aboutToast:'Categories · Safety labels · One-tap open',
+ safetyTip:'Safety tip: any app asking for your seed phrase or private key is a scam',lang:'Language',
+ open:'Open',mau:'Monthly users',noDesc:'No description yet',available:'Available',
+ emptyList:'No apps found<br>Try another keyword',more:function(n){return 'Load more ('+n+' left)'},
+ mauUsers:'Monthly users',growth30:'30-day growth',category:'Category',linkOk:'Link verified working',linkUnknown:'Link not verified',
+ warn:function(r){return 'Safety warning: this app involves '+r+'. Never enter your seed phrase, private key or verification codes. Test payments with a small amount first; promised returns are usually scams.'},
+ openInTg:'Open in Telegram',fav:'Save',favAdded:'Saved',favRemoved:'Removed from saved',
+ catNames:{'游戏':'Games','工具':'Tools','AI':'AI','金融加密':'Finance & Crypto','媒体娱乐':'Media & Fun','社交':'Social','教育':'Education','生活服务':'Lifestyle'},
+ risks:{gambling:'Gambling',seed:'Seed-phrase risk',airdrop:'Airdrop / earnings'}},
+ru:{app:'Центр приложений Telegram',search:'Поиск приложений или @username',home:'Главная',cats:'Категории',rank:'Рейтинги',favs:'Избранное',me:'Профиль',
+ homeSub:function(n){return n+' приложений Telegram'},hotApps:'Популярные приложения',byMau:'По числу пользователей',rising:'Быстрее всего растут',last30:'За 30 дней',
+ safetyHome:'Приложения с красной меткой связаны с азартными играми, сид-фразами или эйрдропами. Будьте осторожны и никогда не вводите сид-фразу или приватный ключ.',
+ catsSub:function(n){return 'Всего приложений: '+n},all:'Все',unit:'',
+ rankSub:'По числу пользователей и росту',rankHot:'Популярные',rankRising:'Растущие',rankPaid:'Платные',
+ paidNote:'Telegram не публикует доход приложений. Здесь игры и финансы/крипто отсортированы по числу пользователей; это не показатель дохода.',
+ favSub:function(n){return 'В избранном: '+n},favEmpty:'Пока пусто<br>Откройте любое приложение и нажмите звезду',
+ searchRes:'Результаты поиска',searchSub:function(q,n){return 'По запросу «'+q+'»: '+n},
+ tgUser:'Пользователь Telegram',openHint:'Откройте в Telegram, чтобы показать аккаунт',myFavs:'Моё избранное',viewRank:'Смотреть рейтинги',
+ submitApp:'Добавить моё приложение',about:'О центре',submitSoon:'Добавление скоро откроется',aboutToast:'Категории · Метки безопасности · Открытие в один тап',
+ safetyTip:'Совет безопасности: любое приложение, запрашивающее сид-фразу или приватный ключ, — мошенничество',lang:'Язык',
+ open:'Открыть',mau:'Пользователи в месяц',noDesc:'Нет описания',available:'Доступно',
+ emptyList:'Ничего не найдено<br>Попробуйте другой запрос',more:function(n){return 'Показать ещё (осталось '+n+')'},
+ mauUsers:'Пользователи в месяц',growth30:'Рост за 30 дней',category:'Категория',linkOk:'Ссылка проверена',linkUnknown:'Ссылка не проверена',
+ warn:function(r){return 'Предупреждение: это приложение связано с темой «'+r+'». Не вводите сид-фразу, приватный ключ или коды подтверждения. Платежи сначала проверяйте малой суммой; обещанная прибыль — обычно мошенничество.'},
+ openInTg:'Открыть в Telegram',fav:'В избранное',favAdded:'Добавлено в избранное',favRemoved:'Удалено из избранного',
+ catNames:{'游戏':'Игры','工具':'Инструменты','AI':'ИИ','金融加密':'Финансы и крипто','媒体娱乐':'Медиа и развлечения','社交':'Соцсети','教育':'Образование','生活服务':'Сервисы'},
+ risks:{gambling:'Азартные игры',seed:'Риск запроса сид-фразы',airdrop:'Эйрдропы и заработок'}}
+};
+function detectLang(){
+  try{var s=localStorage.getItem('tgapp_lang');if(s&&I18N[s])return s;}catch(e){}
+  var code='';
+  try{var u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u&&u.language_code)code=u.language_code;}catch(e){}
+  if(!code)code=navigator.language||'';
+  code=String(code).toLowerCase();
+  if(code.indexOf('zh')===0)return 'zh';
+  if(code.indexOf('ru')===0)return 'ru';
+  return 'en';
+}
+var LANG=detectLang();
+function T(){return I18N[LANG]}
+function catName(c){return T().catNames[c]||c}
 var CATS=['游戏','工具','AI','金融加密','媒体娱乐','社交','教育','生活服务'];
 var CATCOLOR={'游戏':'#8774e1','工具':'#2ea6ff','AI':'#0acb6b','金融加密':'#e17076','媒体娱乐':'#e58f5c','社交':'#5cc8e5','教育':'#a0c75c','生活服务':'#c75ca0'};
 var CATICON={'游戏':'M6 12h4M8 10v4M15 13h.01M18 11h.01M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.6l.9 4A3 3 0 0 0 7.4 17l1.7-1.7h5.8L16.6 17a3 3 0 0 0 4.4-2.4l.9-4A4.7 4.7 0 0 0 17.3 5Z','工具':'M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z','AI':'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z','金融加密':'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4ZM9 12l2 2 4-4','媒体娱乐':'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm5 4v6l5-3-5-3Z','社交':'M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z','教育':'M12 4L2 9l10 5 10-5-10-5ZM6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5','生活服务':'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5'};
-var RISK=[['博彩',/casino|bet|gambl|博彩|赌|老虎机|slots|poker|roulette/i],['索要助记词风险',/seed phrase|mnemonic|助记词|私钥|private key/i],['空投收益类',/airdrop|空投|earn money|赚钱|挖矿|mining|tap.*earn/i]];
-function risks(a){var t=a[1]+' '+a[2]+' '+a[0];return RISK.filter(function(r){return r[1].test(t)}).map(function(r){return r[0]})}
-function fmt(n){if(!n)return'—';if(n>=1e8)return(n/1e8).toFixed(1).replace(/\.0$/,'')+'亿';if(n>=1e4)return(n/1e4).toFixed(1).replace(/\.0$/,'')+'万';return n.toLocaleString()}
+var RISK=[['gambling',/casino|bet|gambl|博彩|赌|老虎机|slots|poker|roulette/i],['seed',/seed phrase|mnemonic|助记词|私钥|private key/i],['airdrop',/airdrop|空投|earn money|赚钱|挖矿|mining|tap.*earn/i]];
+function risks(a){var t=a[1]+' '+a[2]+' '+a[0];return RISK.filter(function(r){return r[1].test(t)}).map(function(r){return T().risks[r[0]]})}
+function fmt(n){
+  if(!n)return'—';
+  if(LANG==='zh'){if(n>=1e8)return(n/1e8).toFixed(1).replace(/\.0$/,'')+'亿';if(n>=1e4)return(n/1e4).toFixed(1).replace(/\.0$/,'')+'万';return n.toLocaleString()}
+  if(LANG==='ru'){if(n>=1e6)return(n/1e6).toFixed(1).replace('.',',').replace(/,0$/,'')+' млн';if(n>=1e3)return(n/1e3).toFixed(1).replace('.',',').replace(/,0$/,'')+' тыс.';return n.toLocaleString('ru-RU')}
+  if(n>=1e6)return(n/1e6).toFixed(1).replace(/\.0$/,'')+'M';if(n>=1e3)return(n/1e3).toFixed(1).replace(/\.0$/,'')+'K';return n.toLocaleString('en-US');
+}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function tile(a,sz){var c=CATCOLOR[a[3]]||'#2ea6ff';var ch=(a[1]||'?').trim().charAt(0).toUpperCase();return '<div class="tile" style="background:linear-gradient(135deg,'+c+','+c+'99)">'+esc(ch)+'</div>'}
 var favs={};try{favs=JSON.parse(localStorage.getItem('tgstore_favs')||'{}')}catch(e){}
@@ -122,19 +200,19 @@ function rowHTML(a,rank){
   var r=risks(a);
   var g=a[5]?('<span class="'+(a[5]>0?'up':'down')+'">'+(a[5]>0?'↑':'↓')+Math.abs(a[5])+'%</span>'):'';
   return '<div class="row" data-slug="'+esc(a[0])+'">'+(rank!=null?'<div class="rank'+(rank<3?' top':'')+'">'+(rank+1)+'</div>':'')+tile(a)
-  +'<div class="mid"><div class="nm">'+esc(a[1])+(r.length?'<span class="badge b-risk">'+r[0]+'</span>':(a[6]?'<span class="badge b-safe">可打开</span>':''))+'</div>'
-  +'<div class="ds">'+esc(a[2]||'暂无简介')+'</div>'
-  +'<div class="meta"><span>'+esc(a[3])+'</span><span>月活 '+fmt(a[4])+'</span>'+g+'</div></div>'
-  +'<button class="open-btn" data-open="'+esc(a[0])+'">打开</button></div>';
+  +'<div class="mid"><div class="nm"><span class="nmt">'+esc(a[1])+'</span>'+(r.length?'<span class="badge b-risk">'+esc(r[0])+'</span>':(a[6]?'<span class="badge b-safe">'+T().available+'</span>':''))+'</div>'
+  +'<div class="ds">'+esc(a[2]||T().noDesc)+'</div>'
+  +'<div class="meta"><span>'+esc(catName(a[3]))+'</span><span>'+T().mau+' '+fmt(a[4])+'</span>'+g+'</div></div>'
+  +'<button class="open-btn" data-open="'+esc(a[0])+'">'+T().open+'</button></div>';
 }
 function listHTML(list,withRank){
-  if(!list.length)return '<div class="empty">没有找到应用<br>换个关键词试试</div>';
+  if(!list.length)return '<div class="empty">'+T().emptyList+'</div>';
   var h=list.slice(0,shown).map(function(a,i){return rowHTML(a,withRank?i:null)}).join('');
-  if(list.length>shown)h+='<button class="more" id="moreBtn">加载更多（还有 '+(list.length-shown)+' 个）</button>';
+  if(list.length>shown)h+='<button class="more" id="moreBtn">'+T().more(list.length-shown)+'</button>';
   return h;
 }
 function chipsHTML(items,sel,attr){
-  return '<div class="chips">'+items.map(function(c){return '<button class="chip'+(c===sel?' on':'')+'" data-'+attr+'="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>';
+  return '<div class="chips">'+items.map(function(c){return '<button class="chip'+(c[0]===sel?' on':'')+'" data-'+attr+'="'+esc(c[0])+'">'+esc(c[1])+'</button>'}).join('')+'</div>';
 }
 function filtered(){
   var list=APPS.slice();
@@ -146,51 +224,57 @@ function render(){
   document.getElementById('searchBar').style.display=(tab==='me')?'none':'flex';
   document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
   if(query&&tab!=='me'){
-    title.textContent='搜索结果';sub.textContent='「'+query+'」共 '+filtered().length+' 个应用';
+    title.textContent=T().searchRes;sub.textContent=T().searchSub(query,filtered().length);
     main.innerHTML='<section>'+listHTML(filtered())+'</section>';bindRows();return;
   }
   if(tab==='home'){
-    title.textContent='电报应用商店';sub.textContent='收录 '+APPS.length+' 个电报应用 · 数据来自 FindMini 公开目录';
+    title.textContent=T().app;sub.textContent=T().homeSub(APPS.length);
     var hot=APPS.slice().sort(function(a,b){return b[4]-a[4]}).slice(0,10);
     var rising=APPS.filter(function(a){return a[5]>0&&a[4]>10000}).sort(function(a,b){return b[5]-a[5]}).slice(0,10);
     var counts={};APPS.forEach(function(a){counts[a[3]]=(counts[a[3]]||0)+1});
-    main.innerHTML='<section><div class="sec-h"><h2>分类</h2></div><div class="grid">'
-      +CATS.map(function(c){return '<button class="cat" data-catgo="'+c+'"><span class="ic" style="background:'+CATCOLOR[c]+'26"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="'+CATCOLOR[c]+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+CATICON[c]+'"/></svg></span>'+c+'<small>'+(counts[c]||0)+' 个</small></button>'}).join('')
+    main.innerHTML='<section><div class="sec-h"><h2>'+T().cats+'</h2></div><div class="grid">'
+      +CATS.map(function(c){return '<button class="cat" data-catgo="'+c+'"><span class="ic" style="background:'+CATCOLOR[c]+'26"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="'+CATCOLOR[c]+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+CATICON[c]+'"/></svg></span>'+esc(catName(c))+'<small>'+(counts[c]||0)+(T().unit?' '+T().unit:'')+'</small></button>'}).join('')
       +'</div></section>'
-      +'<section><div class="sec-h"><h2>热门应用</h2><span>按月活</span></div>'+hot.map(function(a){return rowHTML(a)}).join('')+'</section>'
-      +'<section><div class="sec-h"><h2>增长最快</h2><span>近30天</span></div>'+rising.map(function(a){return rowHTML(a)}).join('')+'</section>'
-      +'<div class="note">月活与增速来自 FindMini.app 公开目录（2026-12-28 抓取）。<br>带红色标签的应用涉及博彩、助记词或空投收益，打开前请谨慎，勿输入助记词和私钥。</div>';
+      +'<section><div class="sec-h"><h2>'+T().hotApps+'</h2><span>'+T().byMau+'</span></div>'+hot.map(function(a){return rowHTML(a)}).join('')+'</section>'
+      +'<section><div class="sec-h"><h2>'+T().rising+'</h2><span>'+T().last30+'</span></div>'+rising.map(function(a){return rowHTML(a)}).join('')+'</section>'
+      +'<div class="note">'+T().safetyHome+'</div>';
   }else if(tab==='cats'){
-    title.textContent='分类';sub.textContent='共 '+APPS.length+' 个应用';
+    title.textContent=T().cats;sub.textContent=T().catsSub(APPS.length);
     var list=catSel==='全部'?APPS:APPS.filter(function(a){return a[3]===catSel});
-    main.innerHTML='<section>'+chipsHTML(['全部'].concat(CATS),catSel,'cat')+listHTML(list)+'</section>';
+    var items=[['全部',T().all]].concat(CATS.map(function(c){return [c,catName(c)]}));
+    main.innerHTML='<section>'+chipsHTML(items,catSel,'cat')+listHTML(list)+'</section>';
   }else if(tab==='rank'){
-    title.textContent='榜单';sub.textContent='月活与增速来自公开目录';
+    title.textContent=T().rank;sub.textContent=T().rankSub;
     var list;
     if(rankSel==='hot'){list=APPS.slice().sort(function(a,b){return b[4]-a[4]})}
     else if(rankSel==='rising'){list=APPS.filter(function(a){return a[5]>0}).sort(function(a,b){return b[5]-a[5]})}
     else{list=APPS.filter(function(a){return a[3]==='金融加密'||a[3]==='游戏'}).sort(function(a,b){return b[4]-a[4]})}
-    main.innerHTML='<section>'+chipsHTML(['热门榜','增速榜','付费类榜'],rankSel==='hot'?'热门榜':rankSel==='rising'?'增速榜':'付费类榜','rank')
-      +(rankSel==='paid'?'<div class="note" style="text-align:left;padding:0 16px 8px">电报不公开各应用收入，此榜为游戏与金融加密类应用按月活排序，不代表收入。</div>':'')
+    main.innerHTML='<section>'+chipsHTML([['hot',T().rankHot],['rising',T().rankRising],['paid',T().rankPaid]],rankSel,'rank')
+      +(rankSel==='paid'?'<div class="note" style="text-align:left;padding:0 16px 8px">'+T().paidNote+'</div>':'')
       +listHTML(list.slice(0,100),true)+'</section>';
   }else if(tab==='favs'){
-    title.textContent='收藏';var fl=Object.keys(favs).map(function(s){return bySlug[s]}).filter(Boolean);
-    sub.textContent=fl.length?('已收藏 '+fl.length+' 个'):'';
-    main.innerHTML='<section>'+(fl.length?fl.map(function(a){return rowHTML(a)}).join(''):'<div class="empty">还没有收藏<br>点开任意应用，点星标就能收藏</div>')+'</section>';
+    title.textContent=T().favs;var fl=Object.keys(favs).map(function(s){return bySlug[s]}).filter(Boolean);
+    sub.textContent=fl.length?T().favSub(fl.length):'';
+    main.innerHTML='<section>'+(fl.length?fl.map(function(a){return rowHTML(a)}).join(''):'<div class="empty">'+T().favEmpty+'</div>')+'</section>';
   }else{
-    title.textContent='我的';sub.textContent='';
+    title.textContent=T().me;sub.textContent='';
     var u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
-    var nm=u?((u.first_name||'')+(u.last_name?' '+u.last_name:'')):'电报用户';
-    var un=u&&u.username?('@'+u.username):'在电报中打开可显示你的账号';
+    var nm=u?((u.first_name||'')+(u.last_name?' '+u.last_name:'')):T().tgUser;
+    var un=u&&u.username?('@'+u.username):T().openHint;
     var favN=Object.keys(favs).length;
-    main.innerHTML='<div class="me-card"><div class="tile" style="background:linear-gradient(135deg,#2ea6ff,#8774e1)">'+esc(nm.charAt(0)||'电')+'</div><div><div style="font-weight:700;font-size:17px">'+esc(nm)+'</div><div style="color:var(--sub);font-size:13px;margin-top:2px">'+esc(un)+'</div></div></div>'
-      +'<div class="menu"><button data-goto="favs">我的收藏<span>'+favN+' 个 ›</span></button>'
-      +'<button data-goto="rank">查看榜单<span>›</span></button>'
-      +'<button id="submitBtn">提交我的应用<span>›</span></button>'
-      +'<button id="aboutBtn">关于本商店<span>›</span></button></div>'
-      +'<div class="note">中文电报应用商店 · 收录 '+APPS.length+' 个应用<br>数据来源 FindMini.app 公开目录，2026-12-28 抓取<br>安全提示：任何应用索要助记词或私钥都是诈骗</div>';
-    var sb=document.getElementById('submitBtn');if(sb)sb.onclick=function(){haptic();toast('提交功能即将开放')};
-    var ab=document.getElementById('aboutBtn');if(ab)ab.onclick=function(){haptic();toast('中文分类 · 安全标签 · 一键打开')};
+    var langs=[['zh','中文'],['en','English'],['ru','Русский']];
+    main.innerHTML='<div class="me-card"><div class="tile" style="background:linear-gradient(135deg,#2ea6ff,#8774e1)">'+esc(nm.charAt(0)||'T')+'</div><div><div style="font-weight:700;font-size:17px">'+esc(nm)+'</div><div style="color:var(--sub);font-size:13px;margin-top:2px">'+esc(un)+'</div></div></div>'
+      +'<div class="menu"><button data-goto="favs">'+T().myFavs+'<span>'+favN+(T().unit?' '+T().unit:'')+' ›</span></button>'
+      +'<button data-goto="rank">'+T().viewRank+'<span>›</span></button>'
+      +'<button id="submitBtn">'+T().submitApp+'<span>›</span></button>'
+      +'<button id="aboutBtn">'+T().about+'<span>›</span></button></div>'
+      +'<div class="lang-row"><span>'+T().lang+'</span><div class="lang-seg">'
+      +langs.map(function(l){return '<button data-lang="'+l[0]+'" class="'+(LANG===l[0]?'on':'')+'">'+l[1]+'</button>'}).join('')
+      +'</div></div>'
+      +'<div class="note">'+T().safetyTip+'</div>';
+    var sb=document.getElementById('submitBtn');if(sb)sb.onclick=function(){haptic();toast(T().submitSoon)};
+    var ab=document.getElementById('aboutBtn');if(ab)ab.onclick=function(){haptic();toast(T().aboutToast)};
+    main.querySelectorAll('[data-lang]').forEach(function(el){el.onclick=function(){setLang(el.dataset.lang)}});
   }
   bindRows();
 }
@@ -199,7 +283,7 @@ function bindRows(){
   main.querySelectorAll('[data-open]').forEach(function(el){el.onclick=function(e){e.stopPropagation();openApp(el.dataset.open)}});
   main.querySelectorAll('[data-cat]').forEach(function(el){el.onclick=function(){catSel=el.dataset.cat;shown=40;haptic();render()}});
   main.querySelectorAll('[data-catgo]').forEach(function(el){el.onclick=function(){catSel=el.dataset.catgo;tab='cats';shown=40;haptic();render();window.scrollTo(0,0)}});
-  main.querySelectorAll('[data-rank]').forEach(function(el){el.onclick=function(){rankSel=el.dataset.rank==='热门榜'?'hot':el.dataset.rank==='增速榜'?'rising':'paid';shown=40;haptic();render()}});
+  main.querySelectorAll('[data-rank]').forEach(function(el){el.onclick=function(){rankSel=el.dataset.rank;shown=40;haptic();render()}});
   main.querySelectorAll('[data-goto]').forEach(function(el){el.onclick=function(){tab=el.dataset.goto;shown=40;haptic();render();window.scrollTo(0,0)}});
   var mb=document.getElementById('moreBtn');if(mb)mb.onclick=function(){shown+=60;render()};
 }
@@ -215,19 +299,19 @@ function openDetail(slug){
   var r=risks(a),isFav=!!favs[slug];
   sheet.innerHTML='<div class="grab"></div>'
     +'<div class="d-head">'+tile(a)+'<div><h3>'+esc(a[1])+'</h3><div class="un">@'+esc(a[0])+'</div></div></div>'
-    +'<div class="d-desc">'+esc(a[2]||'暂无简介')+'</div>'
-    +'<div class="stats"><div><b>'+fmt(a[4])+'</b><span>月活用户</span></div><div><b class="'+(a[5]>0?'up':a[5]<0?'down':'')+'">'+(a[5]?(a[5]>0?'+':'')+a[5]+'%':'—')+'</b><span>30天增速</span></div><div><b>'+esc(a[3])+'</b><span>分类</span></div></div>'
-    +'<div class="tags"><span class="tag">'+esc(a[3])+'</span>'
-    +(a[6]?'<span class="tag safe">链接实测可打开</span>':'<span class="tag">链接未实测</span>')
-    +r.map(function(x){return '<span class="tag risk">'+x+'</span>'}).join('')+'</div>'
-    +(r.length?'<div class="warn">安全提醒：该应用涉及'+r.join('、')+'。不要输入助记词、私钥或验证码；涉及付费先小额验证，收益承诺多为诈骗。</div>':'')
-    +'<div class="d-btns"><button class="btn-main" id="dOpen">在电报中打开</button>'
-    +'<button class="btn-fav" id="dFav" aria-label="收藏"><svg width="24" height="24" viewBox="0 0 24 24" fill="'+(isFav?'#2ea6ff':'none')+'" stroke="'+(isFav?'#2ea6ff':'#7f91a4')+'" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z"/></svg></button></div>';
+    +'<div class="d-desc">'+esc(a[2]||T().noDesc)+'</div>'
+    +'<div class="stats"><div><b>'+fmt(a[4])+'</b><span>'+T().mauUsers+'</span></div><div><b class="'+(a[5]>0?'up':a[5]<0?'down':'')+'">'+(a[5]?(a[5]>0?'+':'')+a[5]+'%':'—')+'</b><span>'+T().growth30+'</span></div><div><b>'+esc(catName(a[3]))+'</b><span>'+T().category+'</span></div></div>'
+    +'<div class="tags"><span class="tag">'+esc(catName(a[3]))+'</span>'
+    +(a[6]?'<span class="tag safe">'+T().linkOk+'</span>':'<span class="tag">'+T().linkUnknown+'</span>')
+    +r.map(function(x){return '<span class="tag risk">'+esc(x)+'</span>'}).join('')+'</div>'
+    +(r.length?'<div class="warn">'+esc(T().warn(r.join(LANG==='zh'?'、':', ')))+'</div>':'')
+    +'<div class="d-btns"><button class="btn-main" id="dOpen">'+T().openInTg+'</button>'
+    +'<button class="btn-fav" id="dFav" aria-label="'+T().fav+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="'+(isFav?'#2ea6ff':'none')+'" stroke="'+(isFav?'#2ea6ff':'#7f91a4')+'" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z"/></svg></button></div>';
   sheet.classList.add('show');sheetBg.classList.add('show');
   if(tg&&tg.BackButton){try{tg.BackButton.show()}catch(e){}}
   document.getElementById('dOpen').onclick=function(){openApp(slug)};
   document.getElementById('dFav').onclick=function(){
-    if(favs[slug]){delete favs[slug];toast('已取消收藏')}else{favs[slug]=1;toast('已收藏')}
+    if(favs[slug]){delete favs[slug];toast(T().favRemoved)}else{favs[slug]=1;toast(T().favAdded)}
     saveFavs();haptic('medium');openDetail(slug);if(tab==='favs')render();
   };
 }
@@ -236,11 +320,26 @@ sheetBg.onclick=closeSheet;
 if(tg&&tg.BackButton){try{tg.BackButton.onClick(closeSheet)}catch(e){}}
 var toastEl=document.getElementById('toast'),toastT;
 function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('show')},1800)}
-var NAV=[['home','首页','M4 11l8-7 8 7M6 9.5V20h12V9.5'],['cats','分类','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['rank','榜单','M5 20V10M12 20V4M19 20v-7'],['favs','收藏','M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z'],['me','我的','M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM4.5 20.5a7.5 7.5 0 0 1 15 0']];
-document.getElementById('nav').innerHTML=NAV.map(function(n){return '<button data-tab="'+n[0]+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+n[2]+'"/></svg>'+n[1]+'</button>'}).join('');
-document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;shown=40;query='';document.getElementById('q').value='';haptic();closeSheet();render();window.scrollTo(0,0)}});
+var NAV=[['home','M4 11l8-7 8 7M6 9.5V20h12V9.5'],['cats','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['rank','M5 20V10M12 20V4M19 20v-7'],['favs','M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z'],['me','M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM4.5 20.5a7.5 7.5 0 0 1 15 0']];
+function buildNav(){
+  document.getElementById('nav').innerHTML=NAV.map(function(n){return '<button data-tab="'+n[0]+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+n[1]+'"/></svg>'+T()[n[0]]+'</button>'}).join('');
+  document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;shown=40;query='';document.getElementById('q').value='';haptic();closeSheet();render();window.scrollTo(0,0)}});
+}
+function applyLang(){
+  document.title=T().app;
+  document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;
+  document.getElementById('q').placeholder=T().search;
+  buildNav();
+}
+function setLang(l){
+  if(!I18N[l])return;LANG=l;
+  try{localStorage.setItem('tgapp_lang',l)}catch(e){}
+  haptic();applyLang();render();
+  if(curSlug)openDetail(curSlug);
+}
 var qTimer;
 document.getElementById('q').addEventListener('input',function(e){clearTimeout(qTimer);qTimer=setTimeout(function(){query=e.target.value.trim();shown=40;render()},180)});
+applyLang();
 render();
 </script>
 </body>
