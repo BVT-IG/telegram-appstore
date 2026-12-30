@@ -88,15 +88,7 @@ nav button.on{color:var(--accent)}
 .kind-seg{display:flex;background:var(--bg3);border-radius:12px;padding:3px;gap:2px;margin:12px 16px 2px}
 .kind-seg button{flex:1;border:none;background:none;color:var(--sub);font-size:15px;padding:9px;border-radius:9px;cursor:pointer;min-height:42px}
 .kind-seg button.on{background:var(--accent);color:#fff;font-weight:600}
-.promo{margin:12px 16px 4px;background:linear-gradient(135deg,#1d3a52,#243b63);border:1px solid rgba(46,166,255,.45);border-radius:18px;padding:16px}
-.promo .p-head{display:flex;gap:12px;align-items:center}
-.promo .tile{background:linear-gradient(135deg,#2ea6ff,#8774e1)}
-.promo h2{font-size:18px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .b-official{background:rgba(46,166,255,.2);color:#7cc7ff}
-.promo p{color:#c8d3de;font-size:13.5px;line-height:1.6;margin-top:10px}
-.promo .p-btns{display:flex;gap:10px;margin-top:14px}
-.promo .p-share{flex:1;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:600;cursor:pointer;min-height:48px}
-.promo .p-copy{background:rgba(255,255,255,.1);color:#fff;border:none;border-radius:12px;padding:13px 18px;font-size:15px;font-weight:600;cursor:pointer;min-height:48px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(8,1fr)}}
 </style>
 </head>
@@ -204,7 +196,8 @@ function fmt(n){
   if(n>=1e6)return(n/1e6).toFixed(1).replace(/\.0$/,'')+'M';if(n>=1e3)return(n/1e3).toFixed(1).replace(/\.0$/,'')+'K';return n.toLocaleString('en-US');
 }
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function tile(a,sz){var c=CATCOLOR[a[3]]||'#2ea6ff';var ch=(a[1]||'?').trim().charAt(0).toUpperCase();if(a[7])return '<div class="tile" style="background:linear-gradient(135deg,'+c+','+c+'99);overflow:hidden;padding:0"><img src="'+esc(a[7])+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.remove()">'+esc(ch)+'</div>';return '<div class="tile" style="background:linear-gradient(135deg,'+c+','+c+'99)">'+esc(ch)+'</div>'}
+function iconNext(img){var st=+img.dataset.s||0;if(st===0){img.dataset.s=1;img.src='https://t.me/i/userpic/320/'+img.dataset.u+'.jpg'}else if(st===1&&img.dataset.old){img.dataset.s=2;img.src=img.dataset.old}else img.remove()}
+function tile(a,sz){var c=CATCOLOR[a[3]]||'#2ea6ff';var ch=(a[1]||'?').trim().charAt(0).toUpperCase();var u=a[8]||a[0];return '<div class="tile" style="background:linear-gradient(135deg,'+c+','+c+'99);overflow:hidden;padding:0"><img src="https://t.me/i/userpic/160/'+esc(u)+'.jpg" data-u="'+esc(u)+'" data-old="'+esc(a[7]||'')+'" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onload="if(this.naturalWidth<=2)iconNext(this)" onerror="iconNext(this)">'+esc(ch)+'</div>'}
 var favs={};try{favs=JSON.parse(localStorage.getItem('tgstore_favs')||'{}')}catch(e){}
 function saveFavs(){try{localStorage.setItem('tgstore_favs',JSON.stringify(favs))}catch(e){}}
 var bySlug={};APPS.forEach(function(a){bySlug[a[0]]=a});BOTS.forEach(function(a){bySlug[a[0]]=a});
@@ -212,34 +205,18 @@ var kind='apps';function DATA(){return kind==='bots'?BOTS:APPS}
 var tab='home',catSel='全部',rankSel='hot',shown=40,query='';
 var main=document.getElementById('main');
 var SELF_LINK='https://t.me/whenkongjian_bot/appcenter';
-var PROMO={
- zh:{badge:'官方推荐',desc:function(a,b){return '本站收录 '+a+' 个电报应用、'+b+' 个机器人，中文分类介绍、安全标签、死应用自动下架。好用就分享给朋友，让更多人找到好应用。'},share:'分享给朋友',copy:'复制链接',copied:'链接已复制',text:'电报应用中心：中文分类找电报应用和机器人，带安全标签'},
- en:{badge:'Official',desc:function(a,b){return a+' Telegram apps and '+b+' bots with categories, safety labels and dead-app cleanup. Share it with friends so more people can find good apps.'},share:'Share with friends',copy:'Copy link',copied:'Link copied',text:'Telegram App Center: find Telegram apps and bots by category, with safety labels'},
- ru:{badge:'Официально',desc:function(a,b){return a+' приложений и '+b+' ботов Telegram: категории, метки безопасности и удаление мёртвых приложений. Поделитесь с друзьями.'},share:'Поделиться',copy:'Копировать ссылку',copied:'Ссылка скопирована',text:'Центр приложений Telegram: приложения и боты по категориям с метками безопасности'}
+var SELF_TXT={
+ zh:{name:'电报应用中心',desc:'本站：中文分类找电报应用和机器人，带安全标签、死应用自动下架',badge:'官方'},
+ en:{name:'Telegram App Center',desc:'This app: find Telegram apps and bots by category, with safety labels',badge:'Official'},
+ ru:{name:'Центр приложений Telegram',desc:'Это приложение: приложения и боты Telegram по категориям с метками безопасности',badge:'Официально'}
 };
-function promoHTML(){
-  var P=PROMO[LANG]||PROMO.en;
-  return '<div class="promo"><div class="p-head"><div class="tile"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.1 11.9c-1-.3-1-1 .2-1.4l17.5-6.7c.8-.3 1.5.2 1.1.8Z"/></svg></div>'
-  +'<div><h2>'+esc(T().app)+'<span class="badge b-official">'+P.badge+'</span></h2><div class="hsub">@whenkongjian_bot</div></div></div>'
-  +'<p>'+esc(P.desc(APPS.length,BOTS.length))+'</p>'
-  +'<div class="p-btns"><button class="p-share" id="promoShare">'+P.share+'</button><button class="p-copy" id="promoCopy">'+P.copy+'</button></div></div>';
-}
-function shareSelf(){
-  haptic('medium');var P=PROMO[LANG]||PROMO.en;
-  var url='https://t.me/share/url?url='+encodeURIComponent(SELF_LINK)+'&text='+encodeURIComponent(P.text);
-  if(tg&&tg.openTelegramLink){try{tg.openTelegramLink(url);return}catch(e){}}
-  window.open(url,'_blank');
-}
-function copySelf(){
-  haptic();var P=PROMO[LANG]||PROMO.en;
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(SELF_LINK).then(function(){toast(P.copied)},function(){toast(SELF_LINK)})}
-  else toast(SELF_LINK);
-}
+function selfEntry(){var t=SELF_TXT[LANG]||SELF_TXT.en;return ['whenkongjian_bot/appcenter',t.name,t.desc,'工具',0,0,1,'','whenkongjian_bot',1]}
+function selfRow(){return rowHTML(selfEntry())}
 function rowHTML(a,rank){
   var r=risks(a);
   var g=a[5]?('<span class="'+(a[5]>0?'up':'down')+'">'+(a[5]>0?'↑':'↓')+Math.abs(a[5])+'%</span>'):'';
   return '<div class="row" data-slug="'+esc(a[0])+'">'+(rank!=null?'<div class="rank'+(rank<3?' top':'')+'">'+(rank+1)+'</div>':'')+tile(a)
-  +'<div class="mid"><div class="nm"><span class="nmt">'+esc(a[1])+'</span>'+(r.length?'<span class="badge b-risk">'+esc(r[0])+'</span>':(a[6]?'<span class="badge b-safe">'+T().available+'</span>':''))+'</div>'
+  +'<div class="mid"><div class="nm"><span class="nmt">'+esc(a[1])+'</span>'+(a[9]?'<span class="badge b-official">'+esc((SELF_TXT[LANG]||SELF_TXT.en).badge)+'</span>':'')+(r.length?'<span class="badge b-risk">'+esc(r[0])+'</span>':(a[6]?'<span class="badge b-safe">'+T().available+'</span>':''))+'</div>'
   +'<div class="ds">'+esc(a[2]||T().noDesc)+'</div>'
   +'<div class="meta"><span>'+esc(catName(a[3]))+'</span>'+(a[4]?'<span>'+T().mau+' '+fmt(a[4])+'</span>':'')+g+'</div></div>'
   +'<button class="open-btn" data-open="'+esc(a[0])+'">'+T().open+'</button></div>';
@@ -272,30 +249,30 @@ function render(){
   if(tab==='home'&&kind==='bots'){
     title.textContent=T().app;sub.textContent=T().botsSub(BOTS.length);
     var bcounts={};BOTS.forEach(function(a){bcounts[a[3]]=(bcounts[a[3]]||0)+1});
-    main.innerHTML=promoHTML()+'<section><div class="sec-h"><h2>'+T().cats+'</h2></div><div class="grid">'
+    main.innerHTML='<section><div class="sec-h"><h2>'+T().cats+'</h2></div><div class="grid">'
       +CATS.map(function(c){return '<button class="cat" data-catgo="'+c+'"><span class="ic" style="background:'+CATCOLOR[c]+'26"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="'+CATCOLOR[c]+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+CATICON[c]+'"/></svg></span>'+esc(catName(c))+'<small>'+(bcounts[c]||0)+(T().unit?' '+T().unit:'')+'</small></button>'}).join('')
       +'</div></section>'
-      +'<section><div class="sec-h"><h2>'+T().hotBots+'</h2></div>'+listHTML(BOTS)+'</section>'
+      +'<section><div class="sec-h"><h2>'+T().hotBots+'</h2></div>'+selfRow()+listHTML(BOTS)+'</section>'
       +'<div class="note">'+T().safetyHome+'</div>';
   }else if(tab==='home'){
     title.textContent=T().app;sub.textContent=T().homeSub(APPS.length);
     var hot=APPS.slice().sort(function(a,b){return b[4]-a[4]}).slice(0,10);
     var rising=APPS.filter(function(a){return a[5]>0&&a[4]>10000}).sort(function(a,b){return b[5]-a[5]}).slice(0,10);
     var counts={};APPS.forEach(function(a){counts[a[3]]=(counts[a[3]]||0)+1});
-    main.innerHTML=promoHTML()+'<section><div class="sec-h"><h2>'+T().cats+'</h2></div><div class="grid">'
+    main.innerHTML='<section><div class="sec-h"><h2>'+T().cats+'</h2></div><div class="grid">'
       +CATS.map(function(c){return '<button class="cat" data-catgo="'+c+'"><span class="ic" style="background:'+CATCOLOR[c]+'26"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="'+CATCOLOR[c]+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+CATICON[c]+'"/></svg></span>'+esc(catName(c))+'<small>'+(counts[c]||0)+(T().unit?' '+T().unit:'')+'</small></button>'}).join('')
       +'</div></section>'
-      +'<section><div class="sec-h"><h2>'+T().hotApps+'</h2><span>'+T().byMau+'</span></div>'+hot.map(function(a){return rowHTML(a)}).join('')+'</section>'
+      +'<section><div class="sec-h"><h2>'+T().hotApps+'</h2><span>'+T().byMau+'</span></div>'+selfRow()+hot.map(function(a){return rowHTML(a)}).join('')+'</section>'
       +'<section><div class="sec-h"><h2>'+T().rising+'</h2><span>'+T().last30+'</span></div>'+rising.map(function(a){return rowHTML(a)}).join('')+'</section>'
       +'<div class="note">'+T().safetyHome+'</div>';
   }else if(tab==='cats'){
     title.textContent=T().cats;sub.textContent=kind==='bots'?T().botsSub(BOTS.length):T().catsSub(APPS.length);
     var list=catSel==='全部'?DATA():DATA().filter(function(a){return a[3]===catSel});
     var items=[['全部',T().all]].concat(CATS.map(function(c){return [c,catName(c)]}));
-    main.innerHTML='<section>'+chipsHTML(items,catSel,'cat')+listHTML(list)+'</section>';
+    main.innerHTML='<section>'+chipsHTML(items,catSel,'cat')+(catSel==='工具'?selfRow():'')+listHTML(list)+'</section>';
   }else if(tab==='rank'&&kind==='bots'){
     title.textContent=T().rank;sub.textContent=T().botsSub(BOTS.length);
-    main.innerHTML='<section>'+listHTML(BOTS.slice(0,100),true)+'</section>';
+    main.innerHTML='<section>'+selfRow()+listHTML(BOTS.slice(0,100),true)+'</section>';
   }else if(tab==='rank'){
     title.textContent=T().rank;sub.textContent=T().rankSub;
     var list;
@@ -304,7 +281,7 @@ function render(){
     else{list=APPS.filter(function(a){return a[3]==='金融加密'||a[3]==='游戏'}).sort(function(a,b){return b[4]-a[4]})}
     main.innerHTML='<section>'+chipsHTML([['hot',T().rankHot],['rising',T().rankRising],['paid',T().rankPaid]],rankSel,'rank')
       +(rankSel==='paid'?'<div class="note" style="text-align:left;padding:0 16px 8px">'+T().paidNote+'</div>':'')
-      +listHTML(list.slice(0,100),true)+'</section>';
+      +(rankSel==='hot'?selfRow():'')+listHTML(list.slice(0,100),true)+'</section>';
   }else if(tab==='favs'){
     title.textContent=T().favs;var fl=Object.keys(favs).map(function(s){return bySlug[s]}).filter(Boolean);
     sub.textContent=fl.length?T().favSub(fl.length):'';
@@ -338,8 +315,6 @@ function bindRows(){
   main.querySelectorAll('[data-catgo]').forEach(function(el){el.onclick=function(){catSel=el.dataset.catgo;tab='cats';shown=40;haptic();render();window.scrollTo(0,0)}});
   main.querySelectorAll('[data-rank]').forEach(function(el){el.onclick=function(){rankSel=el.dataset.rank;shown=40;haptic();render()}});
   main.querySelectorAll('[data-goto]').forEach(function(el){el.onclick=function(){tab=el.dataset.goto;shown=40;haptic();render();window.scrollTo(0,0)}});
-  var ps=document.getElementById('promoShare');if(ps)ps.onclick=shareSelf;
-  var pc=document.getElementById('promoCopy');if(pc)pc.onclick=copySelf;
   var mb=document.getElementById('moreBtn');if(mb)mb.onclick=function(){shown+=60;render()};
 }
 function openApp(slug){
@@ -350,7 +325,7 @@ function openApp(slug){
 }
 var sheet=document.getElementById('sheet'),sheetBg=document.getElementById('sheetBg'),curSlug=null;
 function openDetail(slug){
-  var a=bySlug[slug];if(!a)return;curSlug=slug;haptic();
+  var a=slug==='whenkongjian_bot/appcenter'?selfEntry():bySlug[slug];if(!a)return;curSlug=slug;haptic();
   var r=risks(a),isFav=!!favs[slug];
   sheet.innerHTML='<div class="grab"></div>'
     +'<div class="d-head">'+tile(a)+'<div><h3>'+esc(a[1])+'</h3><div class="un">@'+esc(a[0])+'</div></div></div>'
